@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fundix — Crypto Investment Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1422;
+    --card: #111827;
+    --border: #1e2d45;
+    --gold: #f0b429;
+    --gold2: #ffd166;
+    --cyan: #00e5ff;
+    --green: #00e096;
+    --text: #e8eaf2;
+    --muted: #6b7a99;
+    --danger: #ff4d6d;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0; opacity:.5;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 72px;
+    background: rgba(8,12,20,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    cursor: pointer; letter-spacing: -0.5px;
+  }
+
+  .nav-links {
+    display: flex; gap: 8px; list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: .9rem; font-weight: 500;
+    padding: 8px 14px; border-radius: 8px;
+    transition: all .2s;
+    cursor: pointer;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text);
+    background: var(--border);
+  }
+
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    font-size: .88rem; cursor: pointer; border: none;
+    transition: all .25s; text-decoration: none;
+  }
+
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--gold); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #e09000);
+    color: #0a0800;
+  }
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(240,180,41,.3); }
+
+  .btn-cyan {
+    background: linear-gradient(135deg, var(--cyan), #00a8c0);
+    color: #001a20;
+  }
+  .btn-cyan:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,255,.25); }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding-top: 72px; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: block; animation: fadeIn .4s ease; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 100px 40px 80px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse, rgba(240,180,41,.12) 0%, rgba(0,229,255,.06) 50%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(240,180,41,.1); border: 1px solid rgba(240,180,41,.25);
+    color: var(--gold); padding: 6px 16px; border-radius: 999px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .5px;
+    margin-bottom: 28px;
+  }
+
+  .badge::before { content:'●'; font-size:.5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1.5px; margin-bottom: 24px;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 1.15rem; color: var(--muted);
+    max-width: 560px; margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .stats-row {
+    display: flex; justify-content: center; gap: 48px;
+    margin-top: 72px; flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+
+  /* ─── TICKER ─── */
+  .ticker-wrap {
+    overflow: hidden; background: var(--surface);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 14px 0; margin: 40px 0;
+  }
+
+  .ticker {
+    display: flex; gap: 60px;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+  }
+
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .ticker-item { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+  .ticker-item .symbol { color: var(--gold); font-weight: 700; font-family: 'Syne', sans-serif; }
+  .ticker-item .up { color: var(--green); }
+  .ticker-item .down { color: var(--danger); }
+
+  /* ─── SECTION ─── */
+  .section { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: .8rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800; letter-spacing: -1px; margin-bottom: 16px;
+  }
+  .section-sub { color: var(--muted); max-width: 520px; line-height: 1.7; margin-bottom: 48px; }
+
+  /* ─── FEATURE CARDS ─── */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 20px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all .25s;
+    position: relative; overflow: hidden;
+  }
+  .card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+
+  .card-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 18px;
+  }
+  .icon-gold { background: rgba(240,180,41,.15); }
+  .icon-cyan { background: rgba(0,229,255,.1); }
+  .icon-green { background: rgba(0,224,150,.1); }
+
+  .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: .9rem; line-height: 1.65; }
+
+  /* ─── PRICING ─── */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 24px; }
+
+  .plan {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px 32px;
+    position: relative; transition: all .3s;
+  }
+  .plan:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+
+  .plan.featured {
+    border-color: var(--gold);
+    background: linear-gradient(145deg, #16200e 0%, var(--card) 60%);
+  }
+
+  .plan-badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #0a0800;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .75rem;
+    padding: 4px 16px; border-radius: 999px; letter-spacing: .5px;
+    white-space: nowrap;
+  }
+
+  .plan-name { font-size: 1rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .plan-roi {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem; font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .plan-period { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
+  .plan-min { color: var(--muted); font-size: .88rem; margin-bottom: 28px; }
+  .plan-min strong { color: var(--text); }
+
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .plan-features li { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--muted); }
+  .plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; font-size: .8rem; }
+  .plan-features li.no::before { content: '✕'; color: var(--danger); }
+  .plan-features li.no { opacity: .5; }
+
+  /* ─── CONTACT ─── */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  @media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+
+  .contact-info { display: flex; flex-direction: column; gap: 24px; }
+  .contact-item { display: flex; gap: 16px; align-items: flex-start; }
+  .contact-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    background: rgba(240,180,41,.1); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  }
+  .contact-text h4 { font-size: .95rem; font-weight: 700; margin-bottom: 4px; }
+  .contact-text p { color: var(--muted); font-size: .88rem; }
+
+  .form { display: flex; flex-direction: column; gap: 16px; }
+
+  .form input, .form textarea, .form select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: .92rem; width: 100%;
+    transition: border-color .2s;
+    outline: none;
+  }
+
+  .form input:focus, .form textarea:focus, .form select:focus {
+    border-color: var(--gold);
+  }
+
+  .form textarea { height: 120px; resize: vertical; }
+
+  .form select option { background: var(--surface); }
+
+  /* ─── ABOUT ─── */
+  .about-hero {
+    padding: 80px 40px 60px;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 24px; }
+
+  .team-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; text-align: center;
+    transition: all .25s;
+  }
+  .team-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+
+  .avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--cyan));
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+    color: #080c14;
+  }
+
+  .team-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .team-card .role { color: var(--gold); font-size: .82rem; font-weight: 600; margin-bottom: 8px; }
+  .team-card p { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+
+  /* ─── PROFILE ─── */
+  .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: 32px; padding: 40px; max-width: 1100px; margin: 0 auto; }
+  @media (max-width: 768px) { .profile-layout { grid-template-columns: 1fr; } }
+
+  .profile-sidebar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; text-align: center; height: fit-content;
+  }
+
+  .profile-avatar {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--cyan));
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: #080c14;
+    border: 3px solid var(--gold);
+  }
+
+  .profile-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+  .profile-email { color: var(--muted); font-size: .85rem; margin-bottom: 20px; }
+
+  .profile-badge {
+    display: inline-block; background: rgba(0,224,150,.1);
+    border: 1px solid rgba(0,224,150,.3); color: var(--green);
+    padding: 4px 14px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .profile-stat {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: .88rem;
+  }
+  .profile-stat:last-child { border-bottom: none; }
+  .profile-stat span:first-child { color: var(--muted); }
+  .profile-stat span:last-child { font-weight: 600; }
+
+  .profile-main { display: flex; flex-direction: column; gap: 24px; }
+
+  .profile-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px;
+  }
+
+  .profile-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 20px; color: var(--gold); }
+
+  .invest-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .invest-item:last-child { border-bottom: none; }
+  .invest-name { font-size: .9rem; font-weight: 600; }
+  .invest-sub { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .invest-val { text-align: right; }
+  .invest-amount { font-weight: 700; font-size: .95rem; }
+  .invest-roi { color: var(--green); font-size: .8rem; margin-top: 2px; }
+
+  .progress-bar { height: 6px; background: var(--border); border-radius: 999px; margin-top: 8px; }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--cyan)); }
+
+  /* ─── PRIVACY ─── */
+  .privacy-content { max-width: 780px; margin: 0 auto; padding: 60px 40px; }
+  .privacy-content h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 8px; }
+  .privacy-content .updated { color: var(--muted); font-size: .85rem; margin-bottom: 48px; }
+  .privacy-content h2 { font-size: 1.2rem; font-weight: 700; margin: 36px 0 12px; color: var(--gold); }
+  .privacy-content p { color: var(--muted); line-height: 1.8; margin-bottom: 14px; font-size: .95rem; }
+  .privacy-content ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .privacy-content ul li { color: var(--muted); font-size: .92rem; padding-left: 20px; position: relative; line-height: 1.6; }
+  .privacy-content ul li::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    text-align: center;
+    color: var(--muted); font-size: .85rem;
+    position: relative; z-index: 1;
+  }
+
+  footer .footer-logo {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+
+  footer .footer-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  footer .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; cursor: pointer; }
+  footer .footer-links a:hover { color: var(--gold); }
+
+  /* Mobile nav */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--muted); border-radius: 2px; transition: all .3s; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .hamburger { display: flex; }
+    .nav-links { display: none; position: fixed; top: 72px; left: 0; right: 0; bottom: 0;
+      background: var(--bg); flex-direction: column; padding: 24px; gap: 4px; z-index: 200; }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 14px 16px; font-size: 1rem; }
+    .nav-right { display: none; }
+    .hero { padding: 60px 20px 50px; }
+    .section { padding: 60px 20px; }
+    .stats-row { gap: 28px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    .profile-layout { padding: 20px; }
+    .privacy-content { padding: 40px 20px; }
+    .about-hero { padding: 60px 20px 40px; }
+  }
+
+  /* Divider */
+  .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--cyan)); border-radius: 2px; margin-bottom: 40px; }
+
+  /* Notification toast */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 999;
+    background: var(--green); color: #001a10;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    padding: 14px 24px; border-radius: 12px;
+    transform: translateY(80px); opacity: 0;
+    transition: all .4s; font-size: .9rem;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Message sent successfully!</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')">Fundix</div>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a onclick="showPage('home')" data-page="home" class="active">Home</a></li>
+    <li><a onclick="showPage('about')" data-page="about">About</a></li>
+    <li><a onclick="showPage('pricing')" data-page="pricing">Invest</a></li>
+    <li><a onclick="showPage('contact')" data-page="contact">Contact</a></li>
+    <li><a onclick="showPage('privacy')" data-page="privacy">Privacy</a></li>
+    <li><a onclick="showPage('profile')" data-page="profile">Profile</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <button class="btn btn-ghost" onclick="showPage('profile')">Sign In</button>
+    <button class="btn btn-gold" onclick="showPage('pricing')">Start Investing</button>
+  </div>
+
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="badge">Live · Crypto Markets Open</div>
+    <h1>Grow Your Wealth<br/>with <span>Smart Crypto</span><br/>Investments</h1>
+    <p>Fundix offers institutional-grade crypto investment strategies for everyone. Automated, secure, and built to perform.</p>
+    <div class="hero-btns">
+      <button class="btn btn-gold" onclick="showPage('pricing')">View Investment Plans</button>
+      <button class="btn btn-ghost" onclick="showPage('about')">How It Works →</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val">$2.4B+</div><div class="stat-label">Assets Under Management</div></div>
+      <div class="stat"><div class="stat-val">98K+</div><div class="stat-label">Active Investors</div></div>
+      <div class="stat"><div class="stat-val">37%</div><div class="stat-label">Avg. Annual ROI</div></div>
+      <div class="stat"><div class="stat-val">150+</div><div class="stat-label">Crypto Assets</div></div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker"></div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="section">
+    <div class="section-label">Why Fundix</div>
+    <h2 class="section-title">Investing Reimagined<br/>for the Digital Age</h2>
+    <p class="section-sub">We combine cutting-edge AI portfolio management with robust security to deliver results that speak for themselves.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon icon-gold">🤖</div>
+        <h3>AI-Powered Portfolio</h3>
+        <p>Our algorithms analyse thousands of market signals in real-time to auto-rebalance your portfolio for optimal performance.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-cyan">🔐</div>
+        <h3>Bank-Grade Security</h3>
+        <p>Cold storage, 2FA, and end-to-end encryption protect every dollar. Your assets are insured up to $1M.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-green">📈</div>
+        <h3>Compound Growth</h3>
+        <p>Daily compounding on all active plans. Watch your returns accelerate automatically with no extra effort.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-gold">⚡</div>
+        <h3>Instant Withdrawals</h3>
+        <p>Access your funds whenever you need them. No lock-up periods on standard plans — your money, your terms.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-cyan">🌍</div>
+        <h3>Global Access</h3>
+        <p>Available in 130+ countries. Invest from anywhere with multi-currency support and localised dashboards.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-green">🏆</div>
+        <h3>Referral Rewards</h3>
+        <p>Earn up to 8% commission on every person you refer. Build a passive income stream alongside your investments.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA BANNER -->
+  <div style="background:linear-gradient(135deg,rgba(240,180,41,.08),rgba(0,229,255,.05)); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:60px 40px; text-align:center;">
+    <h2 style="font-size:2rem;font-weight:800;margin-bottom:12px;">Ready to Grow Your Portfolio?</h2>
+    <p style="color:var(--muted);margin-bottom:28px;">Join over 98,000 investors who trust Fundix with their crypto wealth.</p>
+    <button class="btn btn-gold" onclick="showPage('pricing')" style="font-size:1rem;padding:14px 32px;">Explore Plans →</button>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Fundix</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('about')">About</a>
+      <a onclick="showPage('pricing')">Invest</a>
+      <a onclick="showPage('contact')">Contact</a>
+      <a onclick="showPage('privacy')">Privacy Policy</a>
+    </div>
+    <p>© 2026 Fundix. All rights reserved. Crypto investments carry risk. Please invest responsibly.</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: ABOUT
+══════════════════════════════════════════════ -->
+<div class="page" id="page-about">
+
+  <div class="about-hero">
+    <div class="section-label">About Fundix</div>
+    <h1 class="section-title">We Make Crypto<br/>Investing Simple</h1>
+    <div class="divider"></div>
+    <p style="color:var(--muted);max-width:620px;line-height:1.8;font-size:1rem;">
+      Founded in 2019, Fundix was born from a simple belief: that sophisticated crypto investment strategies shouldn't be reserved for hedge funds and whales. We built a platform that gives everyday investors access to institutional-grade tools, automated portfolio management, and transparent returns.
+    </p>
+    <p style="color:var(--muted);max-width:620px;line-height:1.8;font-size:1rem;margin-top:16px;">
+      Today, Fundix manages over $2.4 billion in digital assets for clients across 130+ countries, with a team of 200+ financial engineers, crypto analysts, and security experts dedicated to growing your wealth.
+    </p>
+  </div>
+
+  <!-- VALUES -->
+  <div class="section" style="padding-top:0;">
+    <div class="section-label">Our Values</div>
+    <h2 class="section-title">Built on Trust,<br/>Driven by Results</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon icon-gold">🎯</div>
+        <h3>Transparency</h3>
+        <p>No hidden fees, no jargon. Every transaction, fee, and return is visible in real-time on your dashboard.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-cyan">⚖️</div>
+        <h3>Integrity</h3>
+        <p>We are fully regulated and compliant with international financial standards. Your trust is our most valuable asset.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-green">🚀</div>
+        <h3>Innovation</h3>
+        <p>We continuously evolve our algorithms and strategies, staying ahead of market trends to keep your portfolio optimised.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="section" style="padding-top:0;">
+    <div class="section-label">Our Team</div>
+    <h2 class="section-title">Meet the Experts</h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar">AK</div>
+        <h4>Alex Kim</h4>
+        <div class="role">CEO & Co-Founder</div>
+        <p>Former Goldman Sachs analyst with 12 years in digital asset management.</p>
+      </div>
+      <div class="team-card">
+        <div class="avatar">SR</div>
+        <h4>Sofia Reyes</h4>
+        <div class="role">CTO</div>
+        <p>Ex-Google engineer. Built Fundix's AI trading engine from the ground up.</p>
+      </div>
+      <div class="team-card">
+        <div class="avatar">JO</div>
+        <h4>James Obi</h4>
+        <div class="role">Head of Security</div>
+        <p>15 years in cybersecurity. Ensures Fundix meets the highest global standards.</p>
+      </div>
+      <div class="team-card">
+        <div class="avatar">ML</div>
+        <h4>Maya Liu</h4>
+        <div class="role">Chief Analyst</div>
+        <p>PhD in Financial Mathematics. Leads our market research and strategy team.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Fundix</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('pricing')">Invest</a>
+      <a onclick="showPage('contact')">Contact</a>
+      <a onclick="showPage('privacy')">Privacy Policy</a>
+    </div>
+    <p>© 2026 Fundix. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: PRICING / INVESTMENT PLANS
+══════════════════════════════════════════════ -->
+<div class="page" id="page-pricing">
+
+  <div class="section">
+    <div class="section-label">Investment Plans</div>
+    <h2 class="section-title">Choose Your<br/>Growth Strategy</h2>
+    <p class="section-sub">All plans include daily compounding, real-time dashboards, and 24/7 support. Start with as little as $50.</p>
+
+    <div class="pricing-grid">
+
+      <!-- STARTER -->
+      <div class="plan">
+        <div class="plan-name">Starter</div>
+        <div class="plan-roi">8%</div>
+        <div class="plan-period">ROI per month</div>
+        <div class="plan-min">Min. deposit: <strong>$50</strong></div>
+        <ul class="plan-features">
+          <li>Daily compounding</li>
+          <li>Portfolio dashboard</li>
+          <li>Email support</li>
+          <li>Withdraw anytime</li>
+          <li class="no">AI rebalancing</li>
+          <li class="no">Dedicated manager</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="showPage('contact')">Get Started</button>
+      </div>
+
+      <!-- GROWTH (FEATURED) -->
+      <div class="plan featured">
+        <div class="plan-badge">⭐ Most Popular</div>
+        <div class="plan-name">Growth</div>
+        <div class="plan-roi">18%</div>
+        <div class="plan-period">ROI per month</div>
+        <div class="plan-min">Min. deposit: <strong>$500</strong></div>
+        <ul class="plan-features">
+          <li>Daily compounding</li>
+          <li>Advanced dashboard</li>
+          <li>Priority support</li>
+          <li>Withdraw anytime</li>
+          <li>AI rebalancing</li>
+          <li class="no">Dedicated manager</li>
+        </ul>
+        <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="showPage('contact')">Get Started</button>
+      </div>
+
+      <!-- PRO -->
+      <div class="plan">
+        <div class="plan-name">Pro</div>
+        <div class="plan-roi">28%</div>
+        <div class="plan-period">ROI per month</div>
+        <div class="plan-min">Min. deposit: <strong>$2,500</strong></div>
+        <ul class="plan-features">
+          <li>Daily compounding</li>
+          <li>Advanced dashboard</li>
+          <li>24/7 live support</li>
+          <li>Withdraw anytime</li>
+          <li>AI rebalancing</li>
+          <li>Dedicated manager</li>
+        </ul>
+        <button class="btn btn-cyan" style="width:100%;justify-content:center;" onclick="showPage('contact')">Get Started</button>
+      </div>
+
+      <!-- ELITE -->
+      <div class="plan">
+        <div class="plan-name">Elite</div>
+        <div class="plan-roi">40%</div>
+        <div class="plan-period">ROI per month</div>
+        <div class="plan-min">Min. deposit: <strong>$10,000</strong></div>
+        <ul class="plan-features">
+          <li>Daily compounding</li>
+          <li>Private dashboard</li>
+          <li>Concierge support</li>
+          <li>Instant withdrawals</li>
+          <li>AI + Human strategy</li>
+          <li>VIP account manager</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;border-color:var(--gold);color:var(--gold);" onclick="showPage('contact')">Apply Now</button>
+      </div>
+
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div style="margin-top:40px;padding:20px 24px;background:rgba(255,77,109,.06);border:1px solid rgba(255,77,109,.15);border-radius:12px;">
+      <p style="color:var(--muted);font-size:.82rem;line-height:1.7;">
+        ⚠️ <strong style="color:var(--text);">Risk Disclosure:</strong> Cryptocurrency investments are volatile and carry significant risk. Past performance does not guarantee future results. Only invest what you can afford to lose. All ROI figures are indicative based on historical performance and are not guaranteed. Please read our <a onclick="showPage('privacy')" style="color:var(--gold);cursor:pointer;">full risk policy</a>.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Fundix</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('about')">About</a>
+      <a onclick="showPage('contact')">Contact</a>
+      <a onclick="showPage('privacy')">Privacy Policy</a>
+    </div>
+    <p>© 2026 Fundix. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: CONTACT
+══════════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+
+  <div class="section">
+    <div class="section-label">Get in Touch</div>
+    <h2 class="section-title">We're Here to Help<br/>You Invest Smarter</h2>
+    <div class="divider"></div>
+
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p style="color:var(--muted);line-height:1.7;margin-bottom:8px;">Our team of investment advisors is available around the clock to answer your questions and help you find the perfect plan.</p>
+
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div class="contact-text">
+            <h4>Email Us</h4>
+            <p>support@fundix.io</p>
+            <p>Response within 2 hours</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div class="contact-text">
+            <h4>Live Chat</h4>
+            <p>Available 24/7 on our platform</p>
+            <p>Avg. response: 3 minutes</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-text">
+            <h4>Phone</h4>
+            <p>+1 (800) FUNDIX-1</p>
+            <p>Mon–Fri, 9am–6pm EST</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🌐</div>
+          <div class="contact-text">
+            <h4>Headquarters</h4>
+            <p>330 Madison Ave, New York</p>
+            <p>NY 10017, USA</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form" id="contactForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <input type="text" placeholder="First Name" id="fname" />
+          <input type="text" placeholder="Last Name" id="lname" />
+        </div>
+        <input type="email" placeholder="Email Address" id="email" />
+        <input type="tel" placeholder="Phone (optional)" />
+        <select id="subject">
+          <option value="" disabled selected>Subject</option>
+          <option>Investment Plans</option>
+          <option>Account Support</option>
+          <option>Withdrawal Issue</option>
+          <option>Referral Program</option>
+          <option>Other</option>
+        </select>
+        <textarea placeholder="Tell us how we can help you…" id="message"></textarea>
+        <button class="btn btn-gold" onclick="submitForm()" style="justify-content:center;font-size:.95rem;padding:14px;">Send Message →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Fundix</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('about')">About</a>
+      <a onclick="showPage('pricing')">Invest</a>
+      <a onclick="showPage('privacy')">Privacy Policy</a>
+    </div>
+    <p>© 2026 Fundix. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: PROFILE
+══════════════════════════════════════════════ -->
+<div class="page" id="page-profile">
+
+  <div class="profile-layout">
+    <!-- SIDEBAR -->
+    <div class="profile-sidebar">
+      <div class="profile-avatar">JD</div>
+      <div class="profile-name">James Doe</div>
+      <div class="profile-email">james.doe@email.com</div>
+      <div class="profile-badge">✓ Verified Investor</div>
+
+      <div class="profile-stat">
+        <span>Member since</span>
+        <span>Jan 2024</span>
+      </div>
+      <div class="profile-stat">
+        <span>Current Plan</span>
+        <span style="color:var(--gold);">Growth</span>
+      </div>
+      <div class="profile-stat">
+        <span>KYC Status</span>
+        <span style="color:var(--green);">Approved</span>
+      </div>
+      <div class="profile-stat">
+        <span>Referrals</span>
+        <span>7 active</span>
+      </div>
+      <div class="profile-stat">
+        <span>2FA</span>
+        <span style="color:var(--green);">Enabled</span>
+      </div>
+
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:24px;">Edit Profile</button>
+      <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:10px;" onclick="showPage('pricing')">Upgrade Plan</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="profile-main">
+
+      <!-- BALANCE -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div class="card" style="text-align:center;">
+          <div style="color:var(--muted);font-size:.8rem;margin-bottom:8px;">Total Balance</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--gold);">$12,840</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="color:var(--muted);font-size:.8rem;margin-bottom:8px;">Total Earnings</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--green);">+$3,291</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="color:var(--muted);font-size:.8rem;margin-bottom:8px;">Referral Bonus</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--cyan);">$420</div>
+        </div>
+      </div>
+
+      <!-- ACTIVE INVESTMENTS -->
+      <div class="profile-card">
+        <h3>Active Investments</h3>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">₿ Bitcoin (BTC)</div>
+            <div class="invest-sub">Growth Plan · Since Mar 2024</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:74%"></div></div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount">$5,200</div>
+            <div class="invest-roi">+18.4% ROI</div>
+          </div>
+        </div>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">Ξ Ethereum (ETH)</div>
+            <div class="invest-sub">Growth Plan · Since Apr 2024</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:51%"></div></div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount">$3,100</div>
+            <div class="invest-roi">+12.6% ROI</div>
+          </div>
+        </div>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">◎ Solana (SOL)</div>
+            <div class="invest-sub">Starter Plan · Since May 2024</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount">$1,050</div>
+            <div class="invest-roi">+8.2% ROI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT TRANSACTIONS -->
+      <div class="profile-card">
+        <h3>Recent Transactions</h3>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">Deposit</div>
+            <div class="invest-sub">May 1, 2026 · USDT</div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount" style="color:var(--green);">+$2,000</div>
+          </div>
+        </div>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">ROI Credited</div>
+            <div class="invest-sub">Apr 30, 2026 · BTC Plan</div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount" style="color:var(--green);">+$156</div>
+          </div>
+        </div>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">Withdrawal</div>
+            <div class="invest-sub">Apr 22, 2026 · Bank Transfer</div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount" style="color:var(--danger);">-$800</div>
+          </div>
+        </div>
+        <div class="invest-item">
+          <div>
+            <div class="invest-name">Referral Bonus</div>
+            <div class="invest-sub">Apr 18, 2026 · 2 referrals</div>
+          </div>
+          <div class="invest-val">
+            <div class="invest-amount" style="color:var(--cyan);">+$120</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Fundix</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('pricing')">Invest</a>
+      <a onclick="showPage('contact')">Contact</a>
+      <a onclick="showPage('privacy')">Privacy Policy</a>
+    </div>
+    <p>© 2026 Fundix. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: PRIVACY POLICY
+══════════════════════════════════════════════ -->
+<div class="page" id="page-privacy">
+  <div class="privacy-content">
+    <div class="section-label">Legal</div>
+    <h1>Privacy Policy</h1>
+    <div class="updated">Last updated: May 6, 2026</div>
+
+    <p>Welcome to Fundix ("we," "our," or "us"). This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our platform or use our investment services. Please read this policy carefully.</p>
+
+    <h2>1. Information We Collect</h2>
+    <p>We may collect information about you in a variety of ways. The information we may collect includes:</p>
+    <ul>
+      <li>Personal identification data (name, email address, phone number, date of birth)</li>
+      <li>Financial information required for KYC/AML compliance (government ID, proof of address)</li>
+      <li>Transaction data including deposits, withdrawals, and investment history</li>
+      <li>Device and usage data (IP address, browser type, pages visited, time spent)</li>
+      <li>Communication records when you contact our support team</li>
+    </ul>
+
+    <h2>2. How We Use Your Information</h2>
+    <p>We use the information we collect for the following purposes:</p>
+    <ul>
+      <li>To create and manage your account and verify your identity</li>
+      <li>To process transactions and send related notifications</li>
+      <li>To comply with legal and regulatory obligations (KYC/AML laws)</li>
+      <li>To improve our platform, services, and user experience</li>
+      <li>To detect, prevent, and address fraud or security issues</li>
+      <li>To send promotional communications (with your consent)</li>
+    </ul>
+
+    <h2>3. Sharing Your Information</h2>
+    <p>We do not sell, trade, or rent your personal information to third parties. We may share information with:</p>
+    <ul>
+      <li>Regulatory bodies and law enforcement when required by law</li>
+      <li>Third-party service providers who assist in platform operations (under strict confidentiality agreements)</li>
+      <li>Banking partners and payment processors for transaction fulfilment</li>
+    </ul>
+
+    <h2>4. Data Security</h2>
+    <p>We implement industry-standard security measures including AES-256 encryption, cold storage for digital assets, two-factor authentication, and regular third-party security audits. While we strive to protect your data, no method of transmission over the internet is 100% secure.</p>
+
+    <h2>5. Cookies</h2>
+    <p>We use cookies and similar tracking technologies to enhance your experience. You may disable cookies through your browser settings; however, some features of the platform may not function properly without them.</p>
+
+    <h2>6. Your Rights</h2>
+    <p>Depending on your jurisdiction, you may have the right to:</p>
+    <ul>
+      <li>Access the personal data we hold about you</li>
+      <li>Request correction of inaccurate data</li>
+      <li>Request deletion of your data (subject to legal obligations)</li>
+      <li>Object to or restrict certain processing activities</li>
+      <li>Data portability — receive your data in a machine-readable format</li>
+    </ul>
+
+    <h2>7. Data Retention</h2>
+    <p>We retain your personal information for as long as your account is active or as needed to provide services. We may retain certain data for up to 7 years after account closure to comply with financial regulations.</p>
+
+    <h2>8. Children's Privacy</h2>
+    <p>Fundix does not knowingly collect information from individuals under the age of 18. If we become aware that a minor has provided us with personal data, we will delete it promptly.</p>
+
+    <h2>9. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. We will notify you of any significant changes via email or a prominent notice on our platform. Your continued use of Fundix after such changes constitutes your acceptance of the updated policy.</p>
+
+    <h2>10. Contact Us</h2>
+    <p>If you have any questions or concerns about this Privacy Policy or our data practices, please contact our Data Protection Officer at:</p>
+    <ul>
+      <li>Email: privacy@fundix.io</li>
+      <li>Address: 330 Madison Ave, New York, NY 10017, USA</li>
+      <li>Phone: +1 (800) FUNDIX-1</li>
+    </ul>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Fundix</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('about')">About</a>
+      <a onclick="showPage('pricing')">Invest</a>
+      <a onclick="showPage('contact')">Contact</a>
+    </div>
+    <p>© 2026 Fundix. All rights reserved.</p>
+  </footer>
+</div>
+
+<script>
+  // ─── PAGE ROUTER ───
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const link = document.querySelector('[data-page="' + name + '"]');
+    if (link) link.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeMenu();
+  }
+
+  // ─── MOBILE MENU ───
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+  function closeMenu() {
+    document.getElementById('navLinks').classList.remove('open');
+  }
+
+  // ─── TICKER ───
+  const coins = [
+    { sym: 'BTC', price: '$62,840', chg: '+3.21%', up: true },
+    { sym: 'ETH', price: '$3,412', chg: '+1.87%', up: true },
+    { sym: 'SOL', price: '$168.40', chg: '-0.54%', up: false },
+    { sym: 'BNB', price: '$590.22', chg: '+2.10%', up: true },
+    { sym: 'ADA', price: '$0.618', chg: '-1.23%', up: false },
+    { sym: 'AVAX', price: '$36.44', chg: '+4.05%', up: true },
+    { sym: 'DOT', price: '$9.88', chg: '+0.72%', up: true },
+    { sym: 'MATIC', price: '$1.03', chg: '-0.88%', up: false },
+    { sym: 'LINK', price: '$18.76', chg: '+2.44%', up: true },
+    { sym: 'XRP', price: '$0.544', chg: '+1.12%', up: true },
+  ];
+
+  const ticker = document.getElementById('ticker');
+  // Duplicate for seamless loop
+  const full = [...coins, ...coins];
+  ticker.innerHTML = full.map(c => `
+    <div class="ticker-item">
+      <span class="symbol">${c.sym}</span>
+      <span>${c.price}</span>
+      <span class="${c.up ? 'up' : 'down'}">${c.chg}</span>
+    </div>
+  `).join('');
+
+  // ─── CONTACT FORM ───
+  function submitForm() {
+    const fname = document.getElementById('fname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    if (!fname || !email || !message) {
+      alert('Please fill in your name, email, and message.');
+      return;
+    }
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+    document.getElementById('fname').value = '';
+    document.getElementById('lname').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('message').value = '';
+  }
+
+  // ─── LIVE PRICE SIMULATION ───
+  setInterval(() => {
+    const items = document.querySelectorAll('.ticker-item .up, .ticker-item .down');
+    items.forEach(el => {
+      const base = parseFloat(el.textContent);
+      const delta = (Math.random() - 0.5) * 0.1;
+      const newVal = (base + delta).toFixed(2);
+      const isUp = newVal >= base;
+      el.className = isUp ? 'up' : 'down';
+    });
+  }, 3000);
+</script>
+</body>
+</html>
